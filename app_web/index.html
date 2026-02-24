@@ -6,41 +6,28 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-
     <header class="header">
         <div class="header-left">
             <h2>Gestión de Remitos</h2>
         </div>
-
         <div class="header-right">
             <img src="logo.png" alt="Logo Empresa" class="logo">
         </div>
     </header>
-
     <main class="container">
-
         <section class="card">
-            <h3>Crear Remito</h3>
-            <input type="text" id="numero" placeholder="Número">
-            <input type="text" id="descripcion" placeholder="Descripción">
-            <button onclick="crearRemito()">Crear Remito</button>
-        </section>
-
-        <section class="card">
-            <h3>Subir Imagen</h3>
+            <h3>Cargar datos</h3>
+            <input type="text" id="nombre" placeholder="Nombre cliente">
             <input type="number" id="remitoId" placeholder="ID del remito">
-            <input type="file" id="imagen">
-            <button onclick="subirImagen()">Subir Imagen</button>
+            <input type="file" id="imagen" placeholder="imagen">
+            <button onclick="cargar_datos()">Subir datos</button>
         </section>
-
         <section class="card">
             <h3>Lista de Remitos</h3>
             <button class="secondary" onclick="cargarRemitos()">Actualizar</button>
             <ul id="listaRemitos"></ul>
         </section>
-
     </main>
-
     <script src="app.js"></script>
 </body>
 </html>

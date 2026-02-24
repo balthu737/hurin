@@ -1,32 +1,25 @@
 from flask import Blueprint, request, jsonify, current_app
-from .db import get_connection
-import os
 from werkzeug.utils import secure_filename
+import os
+from .models import Request
 
 api = Blueprint("api", __name__)
+sql = Request()
 
-@api.route("/remitos", methods=["POST"])
+@api.route("/cargar_datos", methods=["POST"])
 def crear_remito():
-    data = request.json
 
-    nombre = data.get("nombre_cliente")
-    numero = data.get("numero_remito")
-    imagen_id = data.get("imagen_id")
+    nombre = request.form.get("nombre_cliente")
+    numero = request.form.get("numero_remito")
+    file = request.files.get("imagen")
 
-    if not nombre or not numero:
+    if not nombre or not numero or not file:
         return jsonify({"error": "Faltan datos"}), 400
 
-    conn = get_connection()
-    cursor = conn.cursor()
+    filename = secure_filename(file.filename)
+    file.save(os.path.join("uploads", filename))
 
-    cursor.execute(
-        "INSERT INTO remitos (nombre_cliente, numero_remito, imagen_id) VALUES (%s, %s, %s)",
-        (nombre, numero, imagen_id)
-    )
-
-    conn.commit()
-    cursor.close()
-    conn.close()
+    sql.cargarremito(nombre, numero, filename)
 
     return jsonify({"message": "Remito creado correctamente"}), 201
 
@@ -34,36 +27,5 @@ def crear_remito():
 def home():
     return jsonify({"message": "API Remitos funcionando"})
 
-@api.route("/remitos/<int:id>/imagen", methods=["POST"])
-def subir_imagen(id):
-    if "imagen" not in request.files:
-        return {"error": "No se envió imagen"}, 400
 
-    file = request.files["imagen"]
 
-    if file.filename == "":
-        return {"error": "Nombre inválido"}, 400
-
-    filename = secure_filename(file.filename)
-
-    upload_folder = os.path.join(current_app.root_path, "uploads")
-    os.makedirs(upload_folder, exist_ok=True)
-
-    filepath = os.path.join(upload_folder, filename)
-    file.save(filepath)
-
-    # Guardar ruta en DB
-    from .db import get_connection
-    conn = get_connection()
-    cursor = conn.cursor()
-
-    cursor.execute(
-        "UPDATE remitos SET imagen=%s WHERE id=%s",
-        (filename, id)
-    )
-
-    conn.commit()
-    cursor.close()
-    conn.close()
-
-    return {"message": "Imagen subida correctamente"}

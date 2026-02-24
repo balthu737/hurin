@@ -1,29 +1,23 @@
 const API_URL = "http://127.0.0.1:5000/api";
 
-async function crearRemito() {
-    const numero = document.getElementById("numero").value;
-    const descripcion = document.getElementById("descripcion").value;
-
-    if (!numero) {
-        alert("El número es obligatorio");
+async function cargar_datos() {
+    const nombre = document.getElementById("nombre").value;
+    const remito_id = document.getElementById("remitoId").value;
+    const imagenInput = document.getElementById("imagen");
+    if (!nombre || !remito_id || imagenInput.files.length === 0) {
+        alert("Faltan datos");
         return;
     }
-
-    const response = await fetch(`${API_URL}/remitos`, {
+    const formData = new FormData();
+    formData.append("nombre_cliente", nombre);
+    formData.append("numero_remito", remito_id);
+    formData.append("imagen", imagenInput.files[0]);
+    const response = await fetch(`${API_URL}/cargar_datos`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            numero: numero,
-            descripcion: descripcion
-        })
+        body: formData
     });
-
     const data = await response.json();
     alert(data.message);
-
-    cargarRemitos();
 }
 
 async function cargarRemitos() {
@@ -38,24 +32,4 @@ async function cargarRemitos() {
         li.textContent = `ID: ${remito.id} - Nº: ${remito.numero} - ${remito.descripcion}`;
         lista.appendChild(li);
     });
-}
-async function subirImagen() {
-    const id = document.getElementById("remitoId").value;
-    const fileInput = document.getElementById("imagen");
-
-    if (!id || fileInput.files.length === 0) {
-        alert("Falta ID o imagen");
-        return;
-    }
-
-    const formData = new FormData();
-    formData.append("imagen", fileInput.files[0]);
-
-    const response = await fetch(`http://127.0.0.1:5000/api/remitos/${id}/imagen`, {
-        method: "POST",
-        body: formData
-    });
-
-    const data = await response.json();
-    alert(data.message);
 }

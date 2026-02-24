@@ -25,3 +25,25 @@ def create_tables():
     conn.commit()
     cursor.close()
     conn.close()
+
+class Request():
+    def cargar_remito(self, nombre, numero, imagen_id):
+        conn = get_connection()
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO remitos (nombre_cliente, numero_remito, imagen_id) VALUES (%s, %s, %s)",
+            (nombre, numero, imagen_id)
+        )
+        conn.commit()
+        cursor.close()
+        conn.close()
+    def subir_una_imagen(self, filename, id):
+            conn = get_connection()
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE remitos SET imagen=%s WHERE id=%s",
+                (filename, id)
+                )
+            conn.commit()
+            cursor.close()
+            conn.close()

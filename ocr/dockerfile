@@ -1,12 +1,19 @@
 FROM python:3.11-slim
 
+WORKDIR /app
+
+# 🔥 Instalamos TODAS las dependencias del sistema en un solo RUN
 RUN apt-get update && apt-get install -y \
     tesseract-ocr \
     tesseract-ocr-spa \
     libgl1 \
+    build-essential \
+    default-libmysqlclient-dev \
+    pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /app
+# Upgrade pip
+RUN pip install --upgrade pip
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

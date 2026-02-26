@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:5000/api";
+const API_URL = "http://api:5000"
 
 async function cargar_datos() {
     const nombre = document.getElementById("nombre").value;
@@ -18,18 +18,4 @@ async function cargar_datos() {
     });
     const data = await response.json();
     alert(data.message);
-}
-
-async function cargarRemitos() {
-    const response = await fetch(`${API_URL}/remitos`);
-    const remitos = await response.json();
-
-    const lista = document.getElementById("listaRemitos");
-    lista.innerHTML = "";
-
-    remitos.forEach(remito => {
-        const li = document.createElement("li");
-        li.textContent = `ID: ${remito.id} - Nº: ${remito.numero} - ${remito.descripcion}`;
-        lista.appendChild(li);
-    });
 }

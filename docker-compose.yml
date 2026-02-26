@@ -1,0 +1,43 @@
+version: "3.9"
+
+networks:
+  remito_net:
+
+services:
+  api:
+    build: ./api
+    container_name: remito_api
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+      - ocr
+
+  frontend:
+    build: ./app_web
+    container_name: remito_front
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
+  ocr:
+    build: ./ocr
+    container_name: remito_ocr
+
+  db:
+    image: mysql:8
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 1111
+      MYSQL_DATABASE: bot
+      MYSQL_USER: botuser
+      MYSQL_PASSWORD: botpass
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:

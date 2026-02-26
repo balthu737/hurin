@@ -1,0 +1,14 @@
+# Imagen base
+FROM nginx:alpine
+
+# Borramos la config default
+RUN rm -rf /usr/share/nginx/html/*
+
+# Copiamos tu proyecto al contenedor
+COPY . /usr/share/nginx/html
+
+# Exponemos puerto 80
+EXPOSE 80
+
+# Arrancamos nginx
+CMD ["nginx", "-g", "daemon off;"]

@@ -1,4 +1,4 @@
-const API_URL = "http://api:5000"
+const API_URL = "http://localhost:5000/api/automatico"
 
 async function cargar_datos() {
     const imagenInput = document.getElementById("imagen");

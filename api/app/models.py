@@ -26,17 +26,17 @@ CREATE TABLE IF NOT EXISTS remitos (
         conn = conexcion()
         cursor = conn.cursor()
         query = f"""
-INSERT INTO imagenes (nombre_archivo, ruta) VALUES (%s, %s),
-({filename}, {ruta})
+INSERT INTO imagenes (nombre_archivo, ruta) 
+VALUES (%s, %s)
         """
-        query2 = f"""
-INSERT INTO remitos (nombre_cliente, numero_remito, imagen_id) VALUES (%s, %s, %s),
-({nombre}, {numero}, {imagen_id})
-        """
-        cursor.execute(query)
+        cursor.execute(query, (filename, ruta))
         conn.commit()
         imagen_id = cursor.lastrowid
-        cursor.execute(query2)
+        query2 = f"""
+INSERT INTO remitos (nombre_cliente, numero_remito, imagen_id)
+VALUES (%s, %s, %s)
+        """
+        cursor.execute(query2, (nombre, numero, imagen_id))
         conn.commit()
         cursor.close()
         conn.close()
@@ -46,9 +46,10 @@ INSERT INTO remitos (nombre_cliente, numero_remito, imagen_id) VALUES (%s, %s, %
         conn = conexcion()
         cursor = conn.cursor()
         query = f"""
-SELECT * FROM remitos WHERE nombre = {nombre}, numero = {numero}
+SELECT * FROM remitos
+WHERE nombre = %s AND numero = %s
         """
-        cursor.execute(query)
+        cursor.execute(query, (nombre, numero))
         conn.commit()
         cursor.close()
         conn.close()

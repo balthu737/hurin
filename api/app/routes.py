@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request, current_app
+from flask import Blueprint, jsonify, request
 from werkzeug.utils import secure_filename
 import os
 import requests
@@ -13,22 +13,28 @@ def home():
 
 @api.route("/manual/cargar_datos", methods=["POST"])
 def remito_manual():
-    nombre = request.form.get("nombre_cliente")
-    numero = request.form.get("numero_remito")
-    file = request.files.get("imagen")
-    UPLOAD_FOLDER = "guardados"
-    if not nombre or not numero or not file:
-        return jsonify({"error": "Faltan datos"}), 400
-    if not os.path.exists(UPLOAD_FOLDER):
-        os.makedirs(UPLOAD_FOLDER)
-    filename = secure_filename(file.filename)
-    ruta = os.path.join(UPLOAD_FOLDER, filename)
-    file.save(ruta)
-    sql.cargar_datos(nombre, numero, filename, ruta)
-    return jsonify({"message": "Remito creado correctamente"}), 201
+    try:
+        numero = request.form.get("remito")
+        file = request.files.get("imagen")
+        UPLOAD_FOLDER = "guardados"
+        if  not numero or not file:
+            print("faltan datos")
+            return jsonify({"error": "Faltan datos"}), 400
+        if not os.path.exists(UPLOAD_FOLDER):
+            os.makedirs(UPLOAD_FOLDER)
+        filename = secure_filename(file.filename)
+        ruta = os.path.join(UPLOAD_FOLDER, filename)
+        file.save(ruta)
+        sql.cargar_datos(numero, filename, ruta)
+        return jsonify({"message": "Remito creado correctamente"}), 201
+    except FileNotFoundError as e:
+        print (e)
+        return jsonify({"message": "algo salio mal"}), 400
 
 @api.route("/automatico/cargar_datos", methods=["POST"])
 def remito_automatico():
+    ruta_docker = "http://ocr:5001/procesar"
+    ruta_local = "http://localhost:5002/procesar"
     file = request.files.get("imagen")
     UPLOADS_FOLDER = "guardados"
     if not file:
@@ -41,26 +47,27 @@ def remito_automatico():
     try:
         with open(ruta, "rb") as img:
             response = requests.post(
-                "http://ocr:5001/procesar",
+                ruta_local,
                 files={"imagen": img},
                 timeout=10
             )
     except requests.exceptions.RequestException as e:
+        print(e)
         return jsonify({"error": "No se pudo conectar al OCR"}), 500
     if response.status_code != 200:
         return jsonify({"error": "OCR devolvió error"}), 500
     datos = response.json()
-    nombre = datos.get("nombre")
-    numero = datos.get("numero")
-    if not nombre or not numero:
+    remito = datos.get("remito")
+    if not remito:
         return jsonify({"error": "OCR no detectó datos válidos"}), 400
-    sql.cargar_datos(nombre, numero, filename, ruta)
-    return jsonify({"message": "Remito creado correctamente"}), 201
+    return jsonify({
+        "message": "Remito creado correctamente",
+        "remito": remito
+        }), 201
 
 @api.route("/descargar_datos", methods=["GET"])
 def pedir_datos():
-    nombre = ""
     numero = ""
-    if not nombre or not numero:
+    if not numero:
         return jsonify({"error": "Faltas datos"}), 400
-    sql.consultas(nombre, numero)
+    sql.consultas(numero)

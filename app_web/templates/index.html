@@ -1,17 +1,13 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Remitos - Hurin</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+{% extends "./layout.html" %}
+{% block title %}{{ data.titulo }}{% endblock %}
+
+{% block body %}
     <header class="header">
         <div class="header-left">
             <h2>Gestión de Remitos</h2>
         </div>
         <div class="header-right">
-            <img src="logo.png" alt="Logo Empresa" class="logo">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" class="logo">
         </div>
     </header>
     <main class="container">
@@ -28,5 +24,4 @@
             <a class="boton" href="html/buscar.html">Ir</a>
         </section>
     </main>
-</body>
-</html>
+{% endblock %}

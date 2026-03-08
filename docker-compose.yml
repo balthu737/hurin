@@ -17,7 +17,7 @@ services:
     build: ./app_web
     container_name: remito_front
     ports:
-      - "3000:80"
+      - "5001:5001"
     depends_on:
       - api
 

@@ -5,7 +5,7 @@ from app.models import Request
 
 def app():
     app = Flask(__name__)
-    CORS(app, resources={r"/api/*": {"origins": "http://127.0.0.1:3000"}})
+    CORS(app, resources={r"/api/*": {"origins": "http://127.0.0.1:5000"}})
     sql = Request()
     with app.app_context():
         sql.crear_tablas

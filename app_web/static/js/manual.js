@@ -8,6 +8,7 @@ document.getElementById("boton").addEventListener("click", function(){
         return;
     }
     const url_local = "http://localhost:5001/api/manual/cargar_datos"
+    const url_docker = "http://api:5001/api/manual/cargar_datos"
     let formData = new FormData();
     formData.append("remito", remito);
     formData.append("imagen", imagen);

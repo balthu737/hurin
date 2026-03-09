@@ -6,33 +6,35 @@ networks:
 services:
   api:
     build: ./api
-    container_name: remito_api
+    container_name: api
+    env_file:
+      - .env
     ports:
-      - "5000:5000"
+      - "5001:5001"
     depends_on:
       - db
       - ocr
+    volumes:
+      - ./guardados:/app/guardados
 
   frontend:
     build: ./app_web
-    container_name: remito_front
+    container_name: appweb
     ports:
-      - "5001:5001"
+      - "5000:5000"
     depends_on:
       - api
 
   ocr:
     build: ./ocr
-    container_name: remito_ocr
+    container_name: ocr
 
   db:
     image: mysql:8
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: 1111
-      MYSQL_DATABASE: bot
-      MYSQL_USER: botuser
-      MYSQL_PASSWORD: botpass
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DB}
     ports:
       - "3307:3306"
     volumes:

@@ -1,14 +1,14 @@
-# Imagen base
-FROM nginx:alpine
+FROM python:3.11-slim
 
-# Borramos la config default
-RUN rm -rf /usr/share/nginx/html/*
+WORKDIR /app
 
-# Copiamos tu proyecto al contenedor
-COPY . /usr/share/nginx/html
+ENV PYTHONUNBUFFERED=1
 
-# Exponemos puerto 80
-EXPOSE 80
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Arrancamos nginx
-CMD ["nginx", "-g", "daemon off;"]
+COPY . .
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]

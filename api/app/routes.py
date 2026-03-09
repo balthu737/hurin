@@ -33,7 +33,7 @@ def remito_manual():
 
 @api.route("/automatico/cargar_datos", methods=["POST"])
 def remito_automatico():
-    ruta_docker = "http://ocr:5001/procesar"
+    ruta_docker = "http://ocr:5002/procesar"
     ruta_local = "http://localhost:5002/procesar"
     file = request.files.get("imagen")
     UPLOADS_FOLDER = "guardados"
@@ -47,7 +47,7 @@ def remito_automatico():
     try:
         with open(ruta, "rb") as img:
             response = requests.post(
-                ruta_local,
+                ruta_docker,
                 files={"imagen": img},
                 timeout=10
             )
@@ -57,7 +57,9 @@ def remito_automatico():
     if response.status_code != 200:
         return jsonify({"error": "OCR devolvió error"}), 500
     datos = response.json()
+    print("RESPUESTA OCR:", datos)
     remito = datos.get("remito")
+    print(remito)
     if not remito:
         return jsonify({"error": "OCR no detectó datos válidos"}), 400
     return jsonify({
